@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+### Changed
+- The proposed 0.4.0 requires PHP 8.0+ and replaces the Composer 1 plugin and its download hooks with an offline library. The plugin class is removed. See the [migration steps](README.md#upgrading-from-03x) before updating.
+- Use CLDR 49 for the 249 ISO codes. All 254 historical names remain valid inputs. The 49 changed outputs use CLDR names. A1, A2, AP, EU and O1 retain their legacy labels. Include both [data notices](README.md#license) with the map.
+
+### Fixed
+- Read names containing Config delimiters literally. Preserve unknown-country fallbacks and invalid-argument exceptions.
+- Report missing or broken package data separately with `CountryDataUnavailable`.
+
 ## [0.3.2] - 2021-06-04
 ### Fixed
 - Fix the URL to the CSV file. Props [@Arjunmrt31](https://github.com/Arjunmrt31)

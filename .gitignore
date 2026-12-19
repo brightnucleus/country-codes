@@ -1,3 +1,6 @@
 /vendor/
-/data/
+/data/*
+!/data/iso3166.php
+!/data/LICENSE
+!/data/LICENSE.i18n-iso-countries
 composer.lock

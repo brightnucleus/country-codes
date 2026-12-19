@@ -5,55 +5,123 @@
 [![Latest Unstable Version](https://poser.pugx.org/brightnucleus/country-codes/v/unstable)](https://packagist.org/packages/brightnucleus/country-codes)
 [![License](https://poser.pugx.org/brightnucleus/country-codes/license)](https://packagist.org/packages/brightnucleus/country-codes)
 
-This is a Composer plugin that provides an automated version of the free MaxMind GeoLite CSV Country Codes database.
+Look up English country names and codes offline. The proposed **0.4.0**
+library includes 249 ISO codes and five legacy codes. The last published
+version, v0.3.2, is a Composer 1 plugin whose download endpoint is offline.
 
-The main advantage is that the downloaded database will be checked for updates on each `composer install` and `composer update`.
+**Unreleased.** The library is available for testing on the development
+branch. Keep the two [data notices](#license) with the bundled map.
 
-## Table Of Contents
+## Basic usage
 
-* [Attribution](#attribution)
-* [Installation](#installation)
-* [Basic Usage](#basic-usage)
-* [Contributing](#contributing)
-* [License](#license)
-
-## Attribution
-
-This product includes GeoLite Legacy data created by MaxMind, available from
-<a href="http://www.maxmind.com">http://www.maxmind.com</a>.
-
-## Installation
-
-The only thing you need to do to make this work is adding this package as a dependency to your project:
-
-```BASH
-composer require brightnucleus/country-codes
-```
-
-## Basic Usage
-
-On each `composer install` or `composer update`, a check will be made to see whether there's a new version of the database available. If there is, that new version is downloaded.
-
-Usage is pretty straight-forward. Just use one of the two provided static methods:
-
-```PHP
-<?php
-
+```php
 use BrightNucleus\CountryCodes\Country;
 
-// Get the name from an ISO 3166 country code.
-$name = Country::getNameFromCode( 'US' ); // Returns 'United States'.
-
-// Get the ISO 3166 country code from a country name.
-$code = Country::getCodeFromName( 'United States' ); // Returns 'US'.
+Country::getNameFromCode('US');                       // United States
+Country::getNameFromCode('VI');                       // U.S. Virgin Islands
+Country::getCodeFromName('Virgin Islands, U.S.');     // VI
+Country::getCodeFromName('U.S. Virgin Islands');      // VI
+Country::getNameFromCode('ZZ', null);                 // null
 ```
 
-## Contributing
+Lookups are exact and case-sensitive. An unknown code returns
+`United States` and an unknown name returns `US` unless you supply a
+different fallback. Invalid arguments, including null, an empty string
+and the string `"0"`, still throw `InvalidCountryCode` or
+`InvalidCountryName` in the package's `Exception` namespace. A missing
+or broken map raises `CountryDataUnavailable`. Reinstall the package
+from a known-good lock if that happens.
 
-All feedback / bug reports / pull requests are welcome.
+## Upgrading from 0.3.x
+
+**A1** The proposed 0.4.0 requires PHP 8.0+ and installs as a regular
+Composer library. On older PHP, preserve your working installation and its
+map. A fresh 0.3.x install cannot recreate the data from the old URL.
+Back up any trusted `data/iso3166.php` outside `vendor` before updating.
+
+**A2** Check stored names, comparisons and display labels before deploying.
+All 254 names from the v0.3.2 release-day CSV remain valid inputs. For
+the 249 ISO codes, 200 outputs stay the same and 49 now use CLDR names.
+For example, both `Turkey` and `Türkiye` resolve to `TR`, which returns
+`Türkiye`. The five legacy codes `A1`, `A2`, `AP`, `EU` and `O1` keep
+their old labels. These codes are outside the ISO list. Store codes where
+possible. Older readers may reject new names, so upgrade all readers
+before persisting CLDR labels. Check any local additions separately.
+
+**A3** Once published, change the requirement to
+`brightnucleus/country-codes:^0.4` and update the package and dependencies
+together. On PHP 8.0, verify that the Config v0.5.1 class-loading problem
+has been [resolved in a published version](https://github.com/brightnucleus/duct-tape/issues/16)
+before upgrading. Remove the old plugin permission and any calls to
+`CountryPlugin`. There is no install or update hook. The deprecated
+`Country::DB_URL` remains for compatibility and is unused.
+
+**A4** Keep the package data in your deployment. `Country::getLocation()`
+still returns the base path without a suffix. The PHP file returns the
+`codes` and `countries` arrays. Test known and unknown lookups before
+restarting workers. To roll back, translate any newly stored names to
+the old labels by code, then restore the previous lock, installed package
+and saved map together.
+
+## Tests
+
+Run `composer install` and `composer check` with PHP 8.1+ for current
+published dependencies. Run `sh tests/consumer.sh` with Composer 2
+to mirror this checkout as 0.4.0 in a disposable project. It checks a
+clean install, update, offline reinstall from a populated cache, read-only
+lookups and broken input. A cold Composer cache needs access to Packagist
+and the dependency archives. Country lookups never need a network connection.
+
+## Data and maintenance
+
+The [map](data/iso3166.php) uses Unicode [CLDR JSON 49.0.0](https://github.com/unicode-org/cldr-json/tree/a4b67247b446fd51b475991017a2481911210c60),
+released 22 October 2026. The importer pairs plain English territory
+labels with two-letter mappings that have numeric codes below 900. This
+excludes aggregates, private codes and retired mappings without a current
+label. The resulting code set matched all 249 entries in Debian
+`iso-codes` 4.20.1.
+
+The [English list from i18n-iso-countries 2.1.0](https://github.com/michaelwittig/node-i18n-iso-countries/blob/d05b3e0a5d5718df82b727794b62272e2b2ab248/langs/en.json)
+supplies 49 input aliases. The builder keeps 39 as written and adjusts
+ten to match the old spellings, including the typo in the BL input.
+Five explicit compatibility codes preserve the non-ISO behavior.
+The resulting map has 254 codes and 303 distinct input names.
+The [full comparison](https://github.com/brightnucleus/duct-tape/issues/24)
+uses the original v0.3.2 CSV separately. Neither the builder nor the
+installed package needs that file.
+
+[CLDR](https://cldr.unicode.org/) has two cycles per year. Review
+[stable releases](https://cldr.unicode.org/index/downloads) each cycle
+and before publishing this package. Consumers get a new snapshot only by
+updating the package.
+
+To reproduce the map from the package root, keep both notices in place
+and download the pinned build inputs outside the package.
+
+```sh
+inputs=$(mktemp -d)
+base=https://raw.githubusercontent.com/unicode-org/cldr-json/a4b67247b446fd51b475991017a2481911210c60/cldr-json
+curl -fsS "$base/cldr-core/supplemental/codeMappings.json" -o "$inputs/codeMappings.json"
+curl -fsS "$base/cldr-localenames-full/main/en/territories.json" -o "$inputs/territories.json"
+curl -fsS 'https://raw.githubusercontent.com/michaelwittig/node-i18n-iso-countries/d05b3e0a5d5718df82b727794b62272e2b2ab248/langs/en.json' -o "$inputs/en.json"
+cp data/iso3166.php "$inputs/before.php"
+php tools/build.php "$inputs"
+cmp "$inputs/before.php" data/iso3166.php
+```
+
+The [offline importer](tools/build.php) checks all three input digests and
+both notices before replacing the map with a same-directory rename.
+For a new source revision review the license, input digests, code set,
+name changes, reverse aliases and tests together. Preserve previous names
+where needed and document incompatible changes in the changelog.
 
 ## License
 
-This code is released under the MIT license.
+The PHP code is available under the [MIT License](LICENSE).
+The CLDR entries are derived from Unicode CLDR, copyright © 2015–2024
+Unicode, Inc. Include the [Unicode License v3 notice](data/LICENSE)
+with that data.
 
-For the full copyright and license information, please view the [`LICENSE`](LICENSE) file distributed with this source code.
+The compatibility aliases are adapted from i18n-iso-countries,
+copyright © 2016 widdix GmbH. Include its
+[MIT notice](data/LICENSE.i18n-iso-countries) when redistributing the map.
