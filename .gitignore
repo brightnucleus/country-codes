@@ -2,5 +2,5 @@
 /data/*
 !/data/iso3166.php
 !/data/LICENSE
-!/data/LICENSE.i18n-iso-countries
+!/data/LICENSE.MaxMind
 composer.lock

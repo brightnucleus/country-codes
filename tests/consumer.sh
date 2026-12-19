@@ -23,8 +23,8 @@ php -r '
 package=vendor/brightnucleus/country-codes
 check_install() {
     test ! -L "$package"
-    test -f "$package/data/LICENSE"
-    test -f "$package/data/LICENSE.i18n-iso-countries"
+    cmp "$package/data/LICENSE" "$source_dir/data/LICENSE"
+    cmp "$package/data/LICENSE.MaxMind" "$source_dir/data/LICENSE.MaxMind"
     test ! -f "$package/src/CountryPlugin.php"
     php -d error_reporting=-1 -r '
         use BrightNucleus\CountryCodes\Country;
@@ -53,8 +53,20 @@ chmod -R a-w "$package/data"
 check_install
 chmod -R u+w "$package/data"
 
-# An empty download, redirect, error page or truncated JSON must not replace good data.
+# Missing notices must stop the build before reading the snapshots.
 mkdir inputs
+for notice in LICENSE LICENSE.MaxMind; do
+    mv "$package/data/$notice" "$work/saved-notice"
+    if php "$package/tools/build.php" inputs 2>error.log; then
+        echo "Unexpectedly accepted a missing $notice" >&2
+        exit 1
+    fi
+    grep -Fq "/data/$notice." error.log
+    cmp "$package/data/iso3166.php" "$source_dir/data/iso3166.php"
+    mv "$work/saved-notice" "$package/data/$notice"
+done
+
+# An empty download, redirect, error page or truncated JSON must not replace good data.
 for body in '' 'Redirecting to /new-location' '<html>404</html>' '{"supplemental":'; do
     printf '%s' "$body" > inputs/codeMappings.json
     if php "$package/tools/build.php" inputs 2>error.log; then

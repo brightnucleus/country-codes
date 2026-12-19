@@ -81,14 +81,12 @@ excludes aggregates, private codes and retired mappings without a current
 label. The resulting code set matched all 249 entries in Debian
 `iso-codes` 4.20.1.
 
-The [English list from i18n-iso-countries 2.1.0](https://github.com/michaelwittig/node-i18n-iso-countries/blob/d05b3e0a5d5718df82b727794b62272e2b2ab248/langs/en.json)
-supplies 49 input aliases. The builder keeps 39 as written and adjusts
-ten to match the old spellings, including the typo in the BL input.
-Five explicit compatibility codes preserve the non-ISO behavior.
-The resulting map has 254 codes and 303 distinct input names.
-The [full comparison](https://github.com/brightnucleus/duct-tape/issues/24)
-uses the original v0.3.2 CSV separately. Neither the builder nor the
-installed package needs that file.
+The [historical MaxMind CSV](https://github.com/maxmind/dev-site/blob/5dcc831d9c104701c58a33efd6c2d4661ba43bd8/static/csv-files/codes/iso3166.csv)
+supplies 49 exact input aliases, including the BL typo, and the five
+additional codes and labels. Keep this snapshot fixed to the v0.3.2
+release date. The [full comparison](https://github.com/brightnucleus/duct-tape/issues/24)
+covers all 254 codes and 303 accepted names. Only maintainers need the
+raw inputs. The installed package uses the bundled map.
 
 [CLDR](https://cldr.unicode.org/) has two cycles per year. Review
 [stable releases](https://cldr.unicode.org/index/downloads) each cycle
@@ -103,7 +101,7 @@ inputs=$(mktemp -d)
 base=https://raw.githubusercontent.com/unicode-org/cldr-json/a4b67247b446fd51b475991017a2481911210c60/cldr-json
 curl -fsS "$base/cldr-core/supplemental/codeMappings.json" -o "$inputs/codeMappings.json"
 curl -fsS "$base/cldr-localenames-full/main/en/territories.json" -o "$inputs/territories.json"
-curl -fsS 'https://raw.githubusercontent.com/michaelwittig/node-i18n-iso-countries/d05b3e0a5d5718df82b727794b62272e2b2ab248/langs/en.json' -o "$inputs/en.json"
+curl -fsS 'https://raw.githubusercontent.com/maxmind/dev-site/5dcc831d9c104701c58a33efd6c2d4661ba43bd8/static/csv-files/codes/iso3166.csv' -o "$inputs/iso3166.csv"
 cp data/iso3166.php "$inputs/before.php"
 php tools/build.php "$inputs"
 cmp "$inputs/before.php" data/iso3166.php
@@ -122,6 +120,10 @@ The CLDR entries are derived from Unicode CLDR, copyright © 2015–2024
 Unicode, Inc. Include the [Unicode License v3 notice](data/LICENSE)
 with that data.
 
-The compatibility aliases are adapted from i18n-iso-countries,
-copyright © 2016 widdix GmbH. Include its
-[MIT notice](data/LICENSE.i18n-iso-countries) when redistributing the map.
+For the 54 compatibility labels, this package relies on the
+[MIT declaration in MaxMind’s repository](https://github.com/maxmind/dev-site/blob/5dcc831d9c104701c58a33efd6c2d4661ba43bd8/package.json#L171).
+Include the [MaxMind copyright and MIT notice](data/LICENSE.MaxMind)
+when redistributing the map. The snapshot has no CSV-specific notice.
+The [website terms](https://www.maxmind.com/en/terms-of-use) restrict reuse
+of site content. This source choice applies only to the pinned GitHub
+file. No GeoLite database is used.
