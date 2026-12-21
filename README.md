@@ -73,7 +73,18 @@ and saved map together.
 ## Tests
 
 Run `composer install` and `composer check` with PHP 8.1+ for current
-published dependencies. Run `sh tests/consumer.sh` with Composer 2
+published dependencies. [Testing](.github/workflows/testing.yml) runs
+on PHP 8.0–8.6, with lowest dependencies on 8.0 and coverage on 8.3.
+Only the current PHP 8.0 job pins Config v0.5.0 until the published
+[Config fix](https://github.com/brightnucleus/duct-tape/issues/16)
+passes an unrestricted install.
+
+On PHP 8.5, run `bash tools/quality` after installation to reproduce
+[Code quality](.github/workflows/code-quality.yml). The checks cover
+source, tests and the offline builder. The [reviewed baseline](tools/quality-baseline.jsonl)
+keeps existing findings visible and fails on new or stale entries.
+
+Run `sh tests/consumer.sh` with Composer 2
 to mirror this checkout as 0.4.0 in a disposable project. It checks a
 clean install, update, offline reinstall from a populated cache, read-only
 lookups and broken input. A cold Composer cache needs access to Packagist
@@ -95,10 +106,9 @@ release date. The [full comparison](https://github.com/brightnucleus/duct-tape/i
 covers all 254 codes and 303 accepted names. Only maintainers need the
 raw inputs. The installed package uses the bundled map.
 
-[CLDR](https://cldr.unicode.org/) has two cycles per year. Review
-[stable releases](https://cldr.unicode.org/index/downloads) each cycle
-and before publishing this package. Consumers get a new snapshot only by
-updating the package.
+We maintain the offline library and review [stable CLDR releases](https://cldr.unicode.org/index/downloads)
+twice a year and before every package release. Consumers get a new
+snapshot only by updating the package.
 
 To reproduce the map from the package root, keep both notices in place
 and download the pinned build inputs outside the package.

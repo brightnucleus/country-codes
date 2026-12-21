@@ -1,0 +1,7 @@
+<ruleset name="Bright Nucleus Country Codes">
+    <file>src</file>
+    <file>tests</file>
+    <file>tools/build.php</file>
+    <!-- The generated map is verified by the offline PHPUnit suite. -->
+    <rule ref="BrightNucleus"/>
+</ruleset>

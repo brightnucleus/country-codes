@@ -1,0 +1,22 @@
+name: Testing
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: brightnucleus/.github/.github/workflows/reusable-testing-v2.yml@d499873243c9a18e4f7ce91eb5694a033e19e03f
+    with:
+      minimum-php: '8.0'
+      minimum-tests: 14
+      coverage-php: '8.3'
+      test-tools: |
+        phpunit/phpunit:^9.6.33
+      # Config v0.5.1 fails on PHP 8.0. Remove once published 0.5.2 passes unrestricted installs.
+      minimum-current-constraints: brightnucleus/config:0.5.0
