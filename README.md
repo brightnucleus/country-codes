@@ -49,12 +49,19 @@ possible. Older readers may reject new names, so upgrade all readers
 before persisting CLDR labels. Check any local additions separately.
 
 **A3** Once published, change the requirement to
-`brightnucleus/country-codes:^0.4` and update the package and dependencies
-together. On PHP 8.0, verify that the Config v0.5.1 class-loading problem
-has been [resolved in a published version](https://github.com/brightnucleus/duct-tape/issues/16)
-before upgrading. Remove the old plugin permission and any calls to
-`CountryPlugin`. There is no install or update hook. The deprecated
-`Country::DB_URL` remains for compatibility and is unused.
+`brightnucleus/country-codes:^0.4`. Remove the old plugin permission
+and any calls to `CountryPlugin`. There is no install or update hook.
+The deprecated `Country::DB_URL` remains for compatibility and is unused.
+
+Update Country Codes, Config and Exceptions together. A Country Codes-only
+update can leave Config v0.5.1 installed, which fails to load on PHP 8.0.
+On PHP 8.4+, older Config versions can trigger deprecations in strict
+applications. Verify the [Config fix](https://github.com/brightnucleus/duct-tape/issues/16)
+is published before upgrading on PHP 8.0.
+
+```sh
+composer update brightnucleus/country-codes brightnucleus/config brightnucleus/exceptions -W
+```
 
 **A4** Keep the package data in your deployment. `Country::getLocation()`
 still returns the base path without a suffix. The PHP file returns the
@@ -110,8 +117,11 @@ cmp "$inputs/before.php" data/iso3166.php
 The [offline importer](tools/build.php) checks all three input digests and
 both notices before replacing the map with a same-directory rename.
 For a new source revision review the license, input digests, code set,
-name changes, reverse aliases and tests together. Preserve previous names
-where needed and document incompatible changes in the changelog.
+name changes, reverse aliases and tests together. Check the [full
+comparison](https://github.com/brightnucleus/duct-tape#rehearse-country-codes)
+before updating the [test digest](tests/CountryTest.php) of the sorted
+lookup tables. Preserve previous names where needed and document
+incompatible changes in the changelog.
 
 ## License
 

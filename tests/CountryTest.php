@@ -45,6 +45,19 @@ final class CountryTest extends TestCase
         }
     }
 
+    public function testBundledMapMatchesReviewedNamesAndCodes(): void
+    {
+        // Round trips alone miss a legacy alias reassigned to another valid code.
+        $map = require Country::getLocation() . '.php';
+        ksort($map['codes'], SORT_STRING);
+        ksort($map['countries'], SORT_STRING);
+        self::assertSame(
+            'a6366528edc75bf9d0fd9f29fa84a4131deb068127168f8df8194ad25fbea975',
+            hash('sha256', json_encode([$map['codes'], $map['countries']], JSON_THROW_ON_ERROR)),
+            'Compare all CLDR outputs and v0.3.2 inputs before accepting a new snapshot.'
+        );
+    }
+
     public function testCldrOutputsAcceptLegacyNamesAndKeepExtraCodes(): void
     {
         self::assertSame('U.S. Virgin Islands', Country::getNameFromCode('VI'));

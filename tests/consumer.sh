@@ -23,6 +23,7 @@ php -r '
 package=vendor/brightnucleus/country-codes
 check_install() {
     test ! -L "$package"
+    cmp "$package/data/iso3166.php" "$source_dir/data/iso3166.php"
     cmp "$package/data/LICENSE" "$source_dir/data/LICENSE"
     cmp "$package/data/LICENSE.MaxMind" "$source_dir/data/LICENSE.MaxMind"
     test ! -f "$package/src/CountryPlugin.php"
